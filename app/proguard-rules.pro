@@ -1,0 +1,3 @@
+-keep class com.annas.stealth.** { *; }
+-dontwarn com.google.mlkit.**
+-dontwarn com.bumptech.glide.**
