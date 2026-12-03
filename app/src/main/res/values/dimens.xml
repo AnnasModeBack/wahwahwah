@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="card_corner_radius">18dp</dimen>
+    <dimen name="button_corner_radius">14dp</dimen>
+    <dimen name="panel_min_width">205dp</dimen>
+    <dimen name="panel_min_height">225dp</dimen>
+    <dimen name="bubble_size">54dp</dimen>
+</resources>

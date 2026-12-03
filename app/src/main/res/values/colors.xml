@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_ivory">#F7F9F8</color>
+    <color name="surface_white">#FFFFFF</color>
+    <color name="surface_tint">#ECFDF5</color>
+    <color name="surface_soft">#F1F5F9</color>
+    <color name="border_hairline">#E2E8F0</color>
+    <color name="border_emerald">#A7F3D0</color>
+    <color name="emerald_primary">#059669</color>
+    <color name="emerald_bright">#10B981</color>
+    <color name="emerald_deep">#047857</color>
+    <color name="text_slate_dark">#1E293B</color>
+    <color name="text_slate_muted">#64748B</color>
+    <color name="text_on_emerald">#FFFFFF</color>
+    <color name="danger_rose">#DC2626</color>
+    <color name="danger_tint">#FEF2F2</color>
+    <color name="warning_amber">#D97706</color>
+    <color name="warning_tint">#FFFBEB</color>
+</resources>
