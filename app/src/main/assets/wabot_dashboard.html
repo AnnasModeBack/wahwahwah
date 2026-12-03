@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>WA Bot Studio v1.0</title>
+<style>
+  :root {
+    --bg-ivory: #F7F9F8;
+    --surface: #FFFFFF;
+    --surface-soft: #F1F5F9;
+    --mint-tint: #ECFDF5;
+    --mint-border: #A7F3D0;
+    --border: #E2E8F0;
+    --emerald: #059669;
+    --emerald-bright: #10B981;
+    --emerald-deep: #047857;
+    --slate-dark: #1E293B;
+    --slate-muted: #64748B;
+    --danger: #DC2626;
+    --danger-tint: #FEF2F2;
+    --amber: #D97706;
+    --amber-tint: #FFFBEB;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 0 0 88px 0;
+    background: var(--bg-ivory);
+    color: var(--slate-dark);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .container { padding: 14px 14px 20px 14px; max-width: 720px; margin: 0 auto; }
+
+  /* Card with subtle running emerald glow border */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  }
+  .card-hero {
+    background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%);
+    border: 1px solid var(--mint-border);
+  }
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--slate-dark);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .badge-online { background: var(--mint-tint); color: var(--emerald); border: 1px solid var(--mint-border); }
+  .badge-standby { background: var(--amber-tint); color: var(--amber); border: 1px solid #FDE68A; }
+  .badge-danger { background: var(--danger-tint); color: var(--danger); border: 1px solid #FECACA; }
+  .badge-neutral { background: var(--surface-soft); color: var(--slate-muted); border: 1px solid var(--border); }
+
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%; display: inline-block;
+  }
+  .dot-green { background: var(--emerald-bright); box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+  .dot-amber { background: var(--amber); }
+  .dot-red { background: var(--danger); }
+
+  label.field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--slate-dark);
+    margin-bottom: 6px;
+  }
+  .helper-text {
+    font-size: 12px;
+    color: var(--slate-muted);
+    margin-top: 6px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  input[type="text"], input[type="tel"], input[type="url"], textarea {
+    width: 100%;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--slate-dark);
+    outline: none;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--emerald);
+    background: #FFFFFF;
+  }
+  textarea.code-editor {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    min-height: 195px;
+    background: #F8FAFC;
+    color: var(--slate-dark);
+    resize: vertical;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: transform 0.08s ease, opacity 0.15s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--emerald) 0%, var(--emerald-bright) 100%);
+    color: #FFFFFF;
+    box-shadow: 0 3px 10px rgba(5, 150, 105, 0.22);
+  }
+  .btn-secondary {
+    background: #FFFFFF;
+    color: var(--slate-dark);
+    border: 1px solid var(--border);
+  }
+  .btn-mint {
+    background: var(--mint-tint);
+    color: var(--emerald);
+    border: 1px solid var(--mint-border);
+  }
+  .btn-danger {
+    background: var(--danger-tint);
+    color: var(--danger);
+    border: 1px solid #FECACA;
+  }
+  .btn-sm { padding: 8px 12px; font-size: 12px; border-radius: 10px; }
+
+  /* 8-Digit Pairing Code Box */
+  .pairing-box {
+    margin-top: 14px;
+    background: var(--mint-tint);
+    border: 1.5px solid var(--mint-border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pairing-code-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--emerald-deep);
+  }
+  .pairing-sub {
+    font-size: 11px;
+    color: var(--emerald);
+    font-weight: 600;
+  }
+
+  /* Feature Chips */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .feature-item {
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .feature-cmd {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    color: var(--emerald);
+    font-size: 13px;
+  }
+  .feature-desc {
+    font-size: 11.5px;
+    color: var(--slate-muted);
+    margin-top: 3px;
+  }
+
+  /* Session List Items */
+  .session-item {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    margin-bottom: 10px;
+    background: #FFFFFF;
+  }
+  .session-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .session-phone {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--slate-dark);
+  }
+  .session-meta {
+    font-size: 11.5px;
+    color: var(--slate-muted);
+    margin-top: 6px;
+  }
+  .session-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Log Items */
+  .log-item {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-muted);
+    min-width: 56px;
+  }
+  .log-cat {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--surface-soft);
+    color: var(--slate-dark);
+  }
+  .log-cat-SUCCESS { background: var(--mint-tint); color: var(--emerald); }
+  .log-cat-ERROR { background: var(--danger-tint); color: var(--danger); }
+  .log-cat-WARN { background: var(--amber-tint); color: var(--amber); }
+  .log-msg {
+    font-size: 12.5px;
+    color: var(--slate-dark);
+    flex: 1;
+    word-break: break-word;
+  }
+
+  /* Bottom Navigation */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 68px;
+    background: #FFFFFF;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 50;
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.04);
+  }
+  .nav-btn {
+    flex: 1;
+    height: 100%;
+    background: transparent;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--slate-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .nav-btn.active { color: var(--emerald); }
+  .nav-pill {
+    padding: 4px 14px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-btn.active .nav-pill { background: var(--mint-tint); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- TAB 1: PAIRING & BOT -->
+  <div id="tab-pairing" class="tab-panel active">
+
+    <!-- Backend Endpoint Card (Default: http://192.168.1.5:3000) -->
+    <div class="card card-hero">
+      <div class="card-title-row">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/>
+            <line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/>
+          </svg>
+          Server Backend Node.js
+        </div>
+        <span id="serverStatusBadge" class="badge badge-standby">
+          <span class="dot dot-amber"></span> CHECKING
+        </span>
+      </div>
+      <label class="field-label" for="inputServerUrl">Endpoint Server Baileys (LAN / VPS)</label>
+      <div class="input-row">
+        <input type="url" id="inputServerUrl" value="http://192.168.1.5:3000" placeholder="http://192.168.1.5:3000" />
+        <button class="btn btn-mint" onclick="saveServerEndpoint()">Simpan</button>
+      </div>
+      <div class="helper-text" id="serverEndpointHint">Terhubung otomatis ke http://192.168.1.5:3000 untuk pairing 8 digit & eksekusi bot.</div>
+    </div>
+
+    <!-- WhatsApp Pairing Card -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+          Pairing Nomor WhatsApp
+        </div>
+        <span class="badge badge-online">Auto-Connect</span>
+      </div>
+
+      <label class="field-label" for="inputPhone">Nomor Tujuan (Kode Negara Tanpa +)</label>
+      <div class="input-row">
+        <input type="tel" id="inputPhone" placeholder="Contoh: 6281234567890" />
+        <button class="btn btn-primary" onclick="submitPairing()">Kirim</button>
+      </div>
+      <div class="helper-text">Masukkan 10–15 digit angka (misalnya 6281234567890). Kode pairing 8 digit akan tampil otomatis.</div>
+
+      <div id="pairingResultBox" class="pairing-box" style="display:none;">
+        <div>
+          <div class="pairing-sub" id="pairingTargetLabel">KODE PERANGKAT • 628...</div>
+          <div class="pairing-code-text" id="pairingCodeDisplay">---- ----</div>
+        </div>
+        <button id="btnCopyCode" class="btn btn-primary btn-sm" onclick="copyCurrentCode()">
+          <svg id="iconCopy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+          <span id="labelCopyBtn">Salin Kode</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Strict Prefix Features & Simulator -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5.5v6c0 5.3 3.4 10 8 11.5 4.6-1.5 8-6.2 8-11.5v-6L12 2z"/><polyline points="9 12 11 14 15 10"/>
+          </svg>
+          Fitur Bot Aktif (Strict Prefix Mode)
+        </div>
+        <span class="badge badge-neutral">Chat Biasa: Diam</span>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-cmd">.sc</div>
+          <div class="feature-desc">Reply audio/VN menjadi Stiker WebP 512×512 otomatis.</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-cmd">.addsender</div>
+          <div class="feature-desc">Pairing nomor pengirim tambahan dengan kode 8 digit.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label class="field-label" for="inputSimCmd">Uji Trigger Perintah Prefix</label>
+        <div class="input-row">
+          <input type="text" id="inputSimCmd" placeholder="Ketik .sc atau .addsender 6281234567890" />
+          <button class="btn btn-secondary" onclick="testPrefixCommand()">Uji</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JavaScript Bot Engine Editor -->
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+          Skrip Engine Bot (JavaScript)
+        </div>
+        <span class="badge badge-online" id="workspaceUidBadge">usr_isolated</span>
+      </div>
+      <textarea id="textareaBotScript" class="code-editor" spellcheck="false"></textarea>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveScriptEditor()">Simpan & Sinkron ke Server</button>
+        <button class="btn btn-secondary" onclick="resetScriptEditor()">Reset Default</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB 2: AKTIVITAS BOT -->
+  <div id="tab-activity" class="tab-panel">
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          Log Aktivitas Real-Time
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="clearActivityLogs()">Bersihkan</button>
+      </div>
+      <div class="helper-text" style="margin-bottom:10px;">Menampilkan riwayat pairing, koneksi server 192.168.1.5:3000, dan eksekusi .sc / .addsender khusus akun Anda.</div>
+      <div id="logsContainer"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: SESSIONS -->
+  <div id="tab-sessions" class="tab-panel">
+    <div class="card">
+      <div class="card-title-row">
+        <div class="card-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+          </svg>
+          Manajemen Sesi Perangkat
+        </div>
+        <span class="badge badge-online" id="sessionCountBadge">0 Sesi</span>
+      </div>
+      <div class="helper-text" style="margin-bottom:12px;">Kontrol sesi aktif per nomor: mulai ulang (Restart), hentikan (Stop), atau hapus sesi permanen.</div>
+      <div id="sessionsContainer"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-pairing" onclick="switchTab('pairing')">
+    <div class="nav-pill">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+      </svg>
+    </div>
+    <span>Pairing & Bot</span>
+  </button>
+
+  <button class="nav-btn" id="nav-activity" onclick="switchTab('activity')">
+    <div class="nav-pill">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </div>
+    <span>Aktivitas Bot</span>
+  </button>
+
+  <button class="nav-btn" id="nav-sessions" onclick="switchTab('sessions')">
+    <div class="nav-pill">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+      </svg>
+    </div>
+    <span>Sessions</span>
+  </button>
+</nav>
+
+<script>
+  let currentSnapshot = {};
+  let scriptDirty = false;
+  let serverDirty = false;
+  let latestCode = "";
+
+  const scriptEl = document.getElementById("textareaBotScript");
+  const serverEl = document.getElementById("inputServerUrl");
+  scriptEl.addEventListener("input", () => { scriptDirty = true; });
+  serverEl.addEventListener("input", () => { serverDirty = true; });
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tabName).classList.add("active");
+    document.getElementById("nav-" + tabName).classList.add("active");
+  }
+
+  function saveServerEndpoint() {
+    const val = serverEl.value.trim();
+    if (!val) return;
+    serverDirty = false;
+    if (window.AndroidBridge) AndroidBridge.updateServerUrl(val);
+  }
+
+  function submitPairing() {
+    const phone = document.getElementById("inputPhone").value.trim();
+    if (!phone) return;
+    if (window.AndroidBridge) AndroidBridge.requestPairing(phone);
+  }
+
+  function copyCurrentCode() {
+    if (!latestCode) return;
+    if (window.AndroidBridge) AndroidBridge.copyPairingCode(latestCode);
+    const label = document.getElementById("labelCopyBtn");
+    label.textContent = "Tersalin!";
+    setTimeout(() => { label.textContent = "Salin Kode"; }, 1800);
+  }
+
+  function testPrefixCommand() {
+    const cmd = document.getElementById("inputSimCmd").value.trim();
+    if (!cmd) return;
+    if (window.AndroidBridge) AndroidBridge.simulateIncomingMessage(cmd);
+    document.getElementById("inputSimCmd").value = "";
+    switchTab("activity");
+  }
+
+  function saveScriptEditor() {
+    scriptDirty = false;
+    if (window.AndroidBridge) AndroidBridge.saveBotScript(scriptEl.value);
+  }
+
+  function resetScriptEditor() {
+    scriptDirty = false;
+    if (window.AndroidBridge) AndroidBridge.resetBotScript();
+  }
+
+  function clearActivityLogs() {
+    if (window.AndroidBridge) AndroidBridge.clearLogs();
+  }
+
+  function formatDuration(connectedAt) {
+    if (!connectedAt || connectedAt <= 0) return "Menunggu koneksi";
+    const sec = Math.max(1, Math.floor((Date.now() - connectedAt) / 1000));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    const s = sec % 60;
+    if (h > 0) return h + "j " + m + "m " + s + "d";
+    if (m > 0) return m + "m " + s + "d";
+    return s + " detik";
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.onAndroidStateUpdate = function(jsonStr) {
+    try {
+      const data = JSON.parse(jsonStr);
+      currentSnapshot = data;
+
+      if (data.userId) {
+        document.getElementById("workspaceUidBadge").textContent = data.userId;
+      }
+
+      if (!serverDirty && data.serverUrl) {
+        serverEl.value = data.serverUrl;
+      }
+
+      const st = data.serverStatus || "CHECKING";
+      const badge = document.getElementById("serverStatusBadge");
+      const hint = document.getElementById("serverEndpointHint");
+      if (st === "ONLINE") {
+        badge.className = "badge badge-online";
+        badge.innerHTML = '<span class="dot dot-green"></span> SERVER ONLINE';
+        hint.textContent = "Server Baileys aktif & siap di " + (data.serverUrl || "http://192.168.1.5:3000");
+      } else {
+        badge.className = "badge badge-standby";
+        badge.innerHTML = '<span class="dot dot-amber"></span> STANDBY / LAN';
+        hint.textContent = "Target: " + (data.serverUrl || "http://192.168.1.5:3000") + " (Pastikan server Node.js berjalan di jaringan yang sama)";
+      }
+
+      if (!scriptDirty && typeof data.botJsScript === "string") {
+        scriptEl.value = data.botJsScript;
+      }
+
+      if (data.lastPairingCode) {
+        latestCode = data.lastPairingCode;
+        document.getElementById("pairingResultBox").style.display = "flex";
+        document.getElementById("pairingTargetLabel").textContent = "KODE PERANGKAT • " + (data.lastPairingPhone || "");
+        document.getElementById("pairingCodeDisplay").textContent = data.lastPairingCode;
+      } else {
+        document.getElementById("pairingResultBox").style.display = "none";
+      }
+
+      // Render Logs
+      const logs = Array.isArray(data.logs) ? data.logs : [];
+      const logsEl = document.getElementById("logsContainer");
+      if (logs.length === 0) {
+        logsEl.innerHTML = '<div class="helper-text">Belum ada aktivitas tercatat untuk akun ini.</div>';
+      } else {
+        logsEl.innerHTML = logs.map(item => `
+          <div class="log-item">
+            <div class="log-time">${escapeHtml(item.time)}</div>
+            <span class="log-cat log-cat-${escapeHtml(item.level || 'INFO')}">${escapeHtml(item.category)}</span>
+            <div class="log-msg">${escapeHtml(item.message)}</div>
+          </div>
+        `).join("");
+      }
+
+      // Render Sessions
+      const sessions = Array.isArray(data.sessions) ? data.sessions : [];
+      document.getElementById("sessionCountBadge").textContent = sessions.length + " Sesi";
+      const sessEl = document.getElementById("sessionsContainer");
+      if (sessions.length === 0) {
+        sessEl.innerHTML = '<div class="helper-text">Belum ada nomor WhatsApp terhubung. Buka tab Pairing & Bot untuk menghubungkan nomor.</div>';
+      } else {
+        sessEl.innerHTML = sessions.map(s => {
+          const status = (s.status || "PAIRING").toUpperCase();
+          const badgeCls = status === "CONNECTED" ? "badge-online" : (status === "STOPPED" ? "badge-danger" : "badge-standby");
+          const dotCls = status === "CONNECTED" ? "dot-green" : (status === "STOPPED" ? "dot-red" : "dot-amber");
+          return `
+            <div class="session-item">
+              <div class="session-top">
+                <div class="session-phone">+${escapeHtml(s.phone)}</div>
+                <span class="badge ${badgeCls}"><span class="dot ${dotCls}"></span> ${escapeHtml(status)}</span>
+              </div>
+              <div class="session-meta">
+                Kode: <strong>${escapeHtml(s.pairingCode || "-")}</strong> • Durasi: ${formatDuration(s.connectedAt)} • Fitur: ${escapeHtml(s.features || ".sc, .addsender")}
+              </div>
+              <div class="session-actions">
+                <button class="btn btn-mint btn-sm" onclick="AndroidBridge.restartSession('${escapeHtml(s.phone)}')">Restart</button>
+                <button class="btn btn-secondary btn-sm" onclick="AndroidBridge.stopSession('${escapeHtml(s.phone)}')">Stop</button>
+                <button class="btn btn-danger btn-sm" onclick="AndroidBridge.deleteSession('${escapeHtml(s.phone)}')">Hapus Sesi</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    } catch (e) {}
+  };
+
+  if (window.AndroidBridge) {
+    window.onAndroidStateUpdate(AndroidBridge.getSnapshot());
+  }
+</script>
+</body>
+</html>
